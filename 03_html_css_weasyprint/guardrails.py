@@ -32,7 +32,7 @@ teklif_denetcisi = Agent(
 )
 
 
-@input_guardrail
+@input_guardrail(run_in_parallel=False)
 async def teklif_eksik_bilgi_guardrail(
     ctx: RunContextWrapper[None], agent: Agent, input_data: str | list
 ) -> GuardrailFunctionOutput:

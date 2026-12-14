@@ -4,6 +4,8 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 from weasyprint import HTML
 from schemas import ProjeTeklifiVerisi
 
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
 
 def _safe_filename(text: str) -> str:
     # \w Unicode harfleri (ç, ğ, ı, ö, ş, ü...) korur; sadece dosya adında sorun çıkaran karakterleri temizler
@@ -22,7 +24,9 @@ def render_proposal_pdf(
     template_name: str = "teklif_sablonu.html",
     output_dir: str = "outputs",
 ) -> tuple[str, str, dict]:
-    os.makedirs(output_dir, exist_ok=True)
+    abs_template_dir = template_dir if os.path.isabs(template_dir) else os.path.join(BASE_DIR, template_dir)
+    abs_output_dir = output_dir if os.path.isabs(output_dir) else os.path.join(BASE_DIR, output_dir)
+    os.makedirs(abs_output_dir, exist_ok=True)
 
     context = data.model_dump()
     hesaplanmis_kalemler = []
@@ -55,15 +59,15 @@ def render_proposal_pdf(
     context.update(totals)
 
     env = Environment(
-        loader=FileSystemLoader(template_dir),
+        loader=FileSystemLoader(abs_template_dir),
         autoescape=select_autoescape(["html", "xml"]),
     )
     template = env.get_template(template_name)
     html_content = template.render(**context)
 
     filename = f"Proje_Teklifi_{_safe_filename(data.musteri_firma)}.pdf"
-    output_path = os.path.abspath(os.path.join(output_dir, filename))
+    output_path = os.path.abspath(os.path.join(abs_output_dir, filename))
 
-    HTML(string=html_content, base_url=os.path.abspath(template_dir)).write_pdf(output_path)
+    HTML(string=html_content, base_url=abs_template_dir).write_pdf(output_path)
 
     return output_path, html_content, totals

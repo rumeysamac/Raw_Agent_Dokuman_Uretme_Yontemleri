@@ -5,14 +5,16 @@ from agents import Runner, InputGuardrailTripwireTriggered
 
 from agents_config import hr_offer_agent
 from renderer import render_offer_docx, convert_docx_to_pdf
+from pathlib import Path
 from create_template import create_offer_template
 
 load_dotenv()
+BASE_DIR = Path(__file__).resolve().parent
 
 async def main():
-    template_path = "templates/is_teklifi_sablonu.docx"
+    template_path = str(BASE_DIR / "templates" / "is_teklifi_sablonu.docx")
     if not os.path.exists(template_path):
-        create_offer_template()
+        create_offer_template(template_path)
 
     ham_ik_notu = """
     Aday: Mehmet Kaya

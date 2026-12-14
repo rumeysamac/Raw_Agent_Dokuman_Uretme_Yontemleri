@@ -29,7 +29,7 @@ eksik_bilgi_denetcisi = Agent(
     output_type=EksikBilgiKontrolu,
 )
 
-@input_guardrail
+@input_guardrail(run_in_parallel=False)
 async def eksik_bilgi_guardrail(
     ctx: RunContextWrapper[None], agent: Agent, input_data: str | list
 ) -> GuardrailFunctionOutput:

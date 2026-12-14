@@ -10,6 +10,8 @@ from fpdf.fonts import FontFace
 
 from schemas import EvrenselDokumanVerisi
 
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
 
 def _safe_filename(text: str) -> str:
     cleaned = re.sub(r"[^\w\s-]", "", text, flags=re.UNICODE).strip()
@@ -23,6 +25,7 @@ def _find_unicode_fonts() -> Tuple[str, str]:
         (r"C:\Windows\Fonts\calibri.ttf", r"C:\Windows\Fonts\calibrib.ttf"),
         ("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"),
         ("/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf", "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"),
+        ("/System/Library/Fonts/Supplemental/Arial.ttf", "/System/Library/Fonts/Supplemental/Arial Bold.ttf"),
     ]
     for reg_path, bold_path in adaylar:
         if os.path.exists(reg_path):
@@ -67,11 +70,20 @@ def render_document_pdf(veri: EvrenselDokumanVerisi, output_dir: str = "outputs"
     pdf = EvrenselDokumanPDF(dokuman_turu=veri.dokuman_turu, tarih=bugun)
     pdf.add_page()
 
-    # Üst Başlık Alanı
-    # Uzun başlıklar birden fazla satıra kayabilir; kutu yüksekliğini satır sayısına göre hesapla
+    meta_parcalari = []
+    if veri.alt_baslik:
+        meta_parcalari.append(veri.alt_baslik)
+    if veri.ilgili_kisi_veya_kurum:
+        meta_parcalari.append(f"İlgili: {veri.ilgili_kisi_veya_kurum}")
+    meta_parcalari.append(f"Tarih: {bugun}")
+    ust_alt_bilgi = "   |   ".join(meta_parcalari)
+
+    # Üst Başlık Alanı: hem ana başlık hem alt bilginin satır sayısına göre kutu yüksekliği hesapla
     pdf.set_font("Kurumsal", "B", 14)
     baslik_satirlari = pdf.multi_cell(158, 8, veri.ana_baslik, dry_run=True, output="LINES")
-    kutu_yuksekligi = 22 + 8 * len(baslik_satirlari)
+    pdf.set_font("Kurumsal", "", 9)
+    meta_satirlari = pdf.multi_cell(158, 5.5, ust_alt_bilgi, dry_run=True, output="LINES")
+    kutu_yuksekligi = 15 + 8 * len(baslik_satirlari) + 5.5 * len(meta_satirlari)
 
     pdf.set_fill_color(15, 23, 42)
     pdf.rect(20, 18, 170, kutu_yuksekligi, style="F")
@@ -79,23 +91,17 @@ def render_document_pdf(veri: EvrenselDokumanVerisi, output_dir: str = "outputs"
     pdf.set_xy(26, 21)
     pdf.set_font("Kurumsal", "B", 8.5)
     pdf.set_text_color(147, 197, 253)
-    pdf.cell(158, 5, veri.dokuman_turu.upper(), new_x="LMARGIN", new_y="NEXT")
+    pdf.multi_cell(158, 5, veri.dokuman_turu.upper(), new_x="LMARGIN", new_y="NEXT")
 
     pdf.set_x(26)
     pdf.set_font("Kurumsal", "B", 14)
     pdf.set_text_color(255, 255, 255)
     pdf.multi_cell(158, 8, veri.ana_baslik, new_x="LMARGIN", new_y="NEXT")
 
-    ust_alt_bilgi = f"Tarih: {bugun}"
-    if veri.ilgili_kisi_veya_kurum:
-        ust_alt_bilgi = f"İlgili: {veri.ilgili_kisi_veya_kurum}   |   {ust_alt_bilgi}"
-    elif veri.alt_baslik:
-        ust_alt_bilgi = f"{veri.alt_baslik}   |   {ust_alt_bilgi}"
-
     pdf.set_x(26)
     pdf.set_font("Kurumsal", "", 9)
     pdf.set_text_color(203, 213, 225)
-    pdf.cell(158, 6, ust_alt_bilgi, new_x="LMARGIN", new_y="NEXT")
+    pdf.multi_cell(158, 5.5, ust_alt_bilgi, new_x="LMARGIN", new_y="NEXT")
 
     pdf.set_y(18 + kutu_yuksekligi + 6)
 
@@ -113,7 +119,7 @@ def render_document_pdf(veri: EvrenselDokumanVerisi, output_dir: str = "outputs"
         pdf.set_x(20)
         pdf.set_font("Kurumsal", "B", 11)
         pdf.set_text_color(30, 58, 138)
-        pdf.cell(170, 7, f"{idx}. {bolum.bolum_basligi}", new_x="LMARGIN", new_y="NEXT")
+        pdf.multi_cell(170, 7, f"{idx}. {bolum.bolum_basligi}", new_x="LMARGIN", new_y="NEXT")
 
         # Paragraflar
         pdf.set_font("Kurumsal", "", 9.8)
@@ -136,7 +142,7 @@ def render_document_pdf(veri: EvrenselDokumanVerisi, output_dir: str = "outputs"
                 pdf.set_x(20)
                 pdf.set_font("Kurumsal", "B", 9.5)
                 pdf.set_text_color(30, 41, 59)
-                pdf.cell(170, 6, bolum.tablo.tablo_basligi, new_x="LMARGIN", new_y="NEXT")
+                pdf.multi_cell(170, 6, bolum.tablo.tablo_basligi, new_x="LMARGIN", new_y="NEXT")
 
             sutun_sayisi = len(bolum.tablo.sutunlar)
             sutun_genisligi = tuple([round(170 / sutun_sayisi, 2)] * sutun_sayisi)
@@ -159,8 +165,7 @@ def render_document_pdf(veri: EvrenselDokumanVerisi, output_dir: str = "outputs"
 
                 for veri_satiri in bolum.tablo.satirlar:
                     row = tablo.row()
-                    # Sütun sayısı uyuşmazlığına karşı güvenli normalizasyon
-                    duzgun_hucreler = (veri_satiri + [""] * sutun_sayisi)[:sutun_sayisi]
+                    duzgun_hucreler = (list(veri_satiri) + [""] * sutun_sayisi)[:sutun_sayisi]
                     for hucre in duzgun_hucreler:
                         row.cell(str(hucre))
             pdf.ln(3)
@@ -186,12 +191,12 @@ def render_document_pdf(veri: EvrenselDokumanVerisi, output_dir: str = "outputs"
         pdf.set_text_color(30, 41, 59)
         for aksiyon in veri.sonuc_ve_aksiyonlar:
             pdf.set_x(24)
-            # Not: '✓' Segoe UI/Arial fontlarında yok (PDF'te boş çıkıyordu); her fontta bulunan '»' kullanılıyor
             pdf.multi_cell(166, 5.5, f"»  {aksiyon}", new_x="LMARGIN", new_y="NEXT")
 
-    os.makedirs(output_dir, exist_ok=True)
+    abs_output_dir = output_dir if os.path.isabs(output_dir) else os.path.join(BASE_DIR, output_dir)
+    os.makedirs(abs_output_dir, exist_ok=True)
     dosya_adi = f"{_safe_filename(veri.dokuman_turu)}_{_safe_filename(veri.ana_baslik)}.pdf"
-    pdf_yolu = os.path.abspath(os.path.join(output_dir, dosya_adi))
+    pdf_yolu = os.path.abspath(os.path.join(abs_output_dir, dosya_adi))
 
     pdf_bytes = bytes(pdf.output())
     with open(pdf_yolu, "wb") as f:

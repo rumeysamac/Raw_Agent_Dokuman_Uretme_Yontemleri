@@ -51,7 +51,6 @@ def _extract_cloud_code_steps(raw_responses) -> tuple[List[KodCalistirmaKaydi], 
                 hata_var = (
                     status != "completed"
                     or "Traceback (most recent call last)" in birlesik_log
-                    or "Error:" in birlesik_log
                 )
                 adimlar.append(
                     KodCalistirmaKaydi(

@@ -1,5 +1,6 @@
 import asyncio
 import concurrent.futures
+import html
 import json
 import os
 import re
@@ -49,7 +50,7 @@ def _build_html(veri: GorselDokumanVerisi, template_dir: str, template_name: str
                 (list(satir) + [""] * n_cols)[:n_cols] for satir in tablo.get("satirlar", [])
             ]
 
-    context["grafik_json"] = json.dumps(context.get("grafik"), ensure_ascii=False)
+    context["grafik_json"] = json.dumps(context.get("grafik"), ensure_ascii=False).replace("</", "<\\/")
 
     base_dir = os.path.dirname(os.path.abspath(__file__))
     abs_template_dir = template_dir if os.path.isabs(template_dir) else os.path.join(base_dir, template_dir)
@@ -89,16 +90,17 @@ def _chromium_pdf_worker(html_content: str, pdf_yolu: str, dokuman_turu: str, bu
         # Chromium tepe RAM kullanımını tarayıcı kapanmadan hemen önce ölç
         chromium_ram_mb = _measure_chromium_tree_ram_mb(mevcut_chrome_pidleri)
 
+        guvenli_tur = html.escape(dokuman_turu)
         header_html = (
             '<div style="width:100%;font-family:Segoe UI,Arial,sans-serif;font-size:7.5pt;'
             'color:#94a3b8;padding:0 16mm;text-align:right;">'
-            f"{dokuman_turu} &bull; {bugun}</div>"
+            f"{guvenli_tur} &bull; {bugun}</div>"
         )
         footer_html = (
             '<div style="width:100%;font-family:Segoe UI,Arial,sans-serif;font-size:8pt;'
             'color:#64748b;padding:0 16mm;display:flex;justify-content:space-between;'
             'border-top:1px solid #e2e8f0;padding-top:4px;">'
-            f"<span>{dokuman_turu} (Playwright + Chromium)</span>"
+            f"<span>{guvenli_tur} (Playwright + Chromium)</span>"
             '<span>Sayfa <span class="pageNumber"></span> / <span class="totalPages"></span></span>'
             "</div>"
         )

@@ -1,13 +1,33 @@
+import os
 import re
 from pathlib import Path
 from docx import Document as WordDocument
 from fpdf import FPDF
 from schemas import DocumentSchema
 
+BASE_DIR = Path(__file__).resolve().parent
+
+
 def sanitize_filename(title: str) -> str:
-    clean = re.sub(r"[^\w\s-]", "", title.lower())
-    clean = re.sub(r"[-\s]+", "_", clean).strip("_")
+    clean = re.sub(r"[^\w\s-]", "", title.lower(), flags=re.UNICODE).strip()
+    clean = re.sub(r"[-\s]+", "_", clean).strip("_")[:60]
     return clean or "dokuman"
+
+
+def _find_unicode_fonts() -> tuple[str, str]:
+    candidates = [
+        (r"C:\Windows\Fonts\segoeui.ttf", r"C:\Windows\Fonts\segoeuib.ttf"),
+        (r"C:\Windows\Fonts\arial.ttf", r"C:\Windows\Fonts\arialbd.ttf"),
+        (r"C:\Windows\Fonts\calibri.ttf", r"C:\Windows\Fonts\calibrib.ttf"),
+        ("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"),
+        ("/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf", "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"),
+        ("/System/Library/Fonts/Supplemental/Arial.ttf", "/System/Library/Fonts/Supplemental/Arial Bold.ttf"),
+    ]
+    for reg_path, bold_path in candidates:
+        if os.path.exists(reg_path):
+            return reg_path, (bold_path if os.path.exists(bold_path) else reg_path)
+    raise FileNotFoundError("Sistemde Türkçe destekli TrueType (.ttf) font bulunamadı.")
+
 
 def save_as_markdown(doc: DocumentSchema, output_dir: Path) -> Path:
     lines = [
@@ -26,6 +46,7 @@ def save_as_markdown(doc: DocumentSchema, output_dir: Path) -> Path:
     path = output_dir / f"{sanitize_filename(doc.title)}.md"
     path.write_text("\n".join(lines), encoding="utf-8")
     return path
+
 
 def save_as_docx(doc: DocumentSchema, output_dir: Path) -> Path:
     word = WordDocument()
@@ -47,50 +68,48 @@ def save_as_docx(doc: DocumentSchema, output_dir: Path) -> Path:
     word.save(str(path))
     return path
 
+
 def save_as_pdf(doc: DocumentSchema, output_dir: Path) -> Path:
     pdf = FPDF()
     pdf.set_auto_page_break(auto=True, margin=15)
     pdf.add_page()
 
-    # Türkçe karakter desteği için Windows sistem fontu (Arial)
-    pdf.add_font("ArialTR", "", r"C:\Windows\Fonts\arial.ttf")
-    pdf.add_font("ArialTR", "B", r"C:\Windows\Fonts\arialbd.ttf")
+    reg_font, bold_font = _find_unicode_fonts()
+    pdf.add_font("TRFont", "", reg_font)
+    pdf.add_font("TRFont", "B", bold_font)
 
-    # Ana Başlık
-    pdf.set_font("ArialTR", "B", 16)
+    pdf.set_font("TRFont", "B", 16)
     pdf.multi_cell(pdf.epw, 10, doc.title, new_x="LMARGIN", new_y="NEXT")
     pdf.ln(4)
 
-    # Özet
-    pdf.set_font("ArialTR", "B", 13)
+    pdf.set_font("TRFont", "B", 13)
     pdf.multi_cell(pdf.epw, 8, "Özet", new_x="LMARGIN", new_y="NEXT")
-    pdf.set_font("ArialTR", "", 11)
+    pdf.set_font("TRFont", "", 11)
     pdf.multi_cell(pdf.epw, 7, doc.summary, new_x="LMARGIN", new_y="NEXT")
     pdf.ln(4)
 
-    # Bölümler
     for sec in doc.sections:
-        pdf.set_font("ArialTR", "B", 13)
+        pdf.set_font("TRFont", "B", 13)
         pdf.multi_cell(pdf.epw, 8, sec.heading, new_x="LMARGIN", new_y="NEXT")
-        pdf.set_font("ArialTR", "", 11)
+        pdf.set_font("TRFont", "", 11)
         pdf.multi_cell(pdf.epw, 7, sec.content, new_x="LMARGIN", new_y="NEXT")
         pdf.ln(2)
         for point in sec.key_points:
             pdf.multi_cell(pdf.epw, 7, f"• {point}", new_x="LMARGIN", new_y="NEXT")
         pdf.ln(4)
 
-    # Sonuç
-    pdf.set_font("ArialTR", "B", 13)
+    pdf.set_font("TRFont", "B", 13)
     pdf.multi_cell(pdf.epw, 8, "Sonuç", new_x="LMARGIN", new_y="NEXT")
-    pdf.set_font("ArialTR", "", 11)
+    pdf.set_font("TRFont", "", 11)
     pdf.multi_cell(pdf.epw, 7, doc.conclusion, new_x="LMARGIN", new_y="NEXT")
 
     path = output_dir / f"{sanitize_filename(doc.title)}.pdf"
     pdf.output(str(path))
     return path
 
+
 def render_document(doc: DocumentSchema, output_dir: str = "outputs") -> dict[str, Path]:
-    out_path = Path(output_dir)
+    out_path = Path(output_dir) if os.path.isabs(output_dir) else (BASE_DIR / output_dir)
     out_path.mkdir(parents=True, exist_ok=True)
     return {
         "markdown": save_as_markdown(doc, out_path),

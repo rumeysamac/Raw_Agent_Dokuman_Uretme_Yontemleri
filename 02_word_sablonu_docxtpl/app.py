@@ -6,9 +6,11 @@ from agents import Runner, InputGuardrailTripwireTriggered
 
 from agents_config import hr_offer_agent
 from renderer import render_offer_docx, convert_docx_to_pdf
+from pathlib import Path
 from create_template import create_offer_template
 
 load_dotenv()
+BASE_DIR = Path(__file__).resolve().parent
 
 @st.cache_resource
 def get_event_loop():
@@ -20,9 +22,9 @@ st.set_page_config(page_title="İK İş Teklif Mektubu Üretici", page_icon="�
 st.title("📄 İK İş Teklif Mektubu (Yöntem 2: docxtpl)")
 st.caption("Dağınık İK notlarını kurumsal Word ve PDF belgesine dönüştürür.")
 
-template_path = "templates/is_teklifi_sablonu.docx"
+template_path = str(BASE_DIR / "templates" / "is_teklifi_sablonu.docx")
 if not os.path.exists(template_path):
-    create_offer_template()
+    create_offer_template(template_path)
 
 ornek_not = (
     "Aday: Mehmet Kaya\n"

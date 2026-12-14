@@ -23,7 +23,7 @@ girdi_denetcisi = Agent(
 )
 
 
-@input_guardrail
+@input_guardrail(run_in_parallel=False)
 async def gorsel_dokuman_girdi_korumasi(ctx, agent, input_data) -> GuardrailFunctionOutput:
     sonuc = await Runner.run(girdi_denetcisi, input_data, context=ctx.context)
     denetim = sonuc.final_output_as(GirdiDenetimSonucu)

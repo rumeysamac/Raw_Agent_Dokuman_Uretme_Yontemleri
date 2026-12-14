@@ -18,7 +18,7 @@ _input_checker_agent = Agent(
     output_type=InputCheckOutput,
 )
 
-@input_guardrail
+@input_guardrail(run_in_parallel=False)
 async def validate_document_request(
     ctx: RunContextWrapper[None], agent: Agent, user_input: str | list
 ) -> GuardrailFunctionOutput:
