@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <title>{{ ana_baslik }}</title>
+  <style>
+    :root {
+      --navy: #0f172a;
+      --blue-dark: #1e3a8a;
+      --blue: #2563eb;
+      --blue-light: #eff6ff;
+      --slate-700: #334155;
+      --slate-500: #64748b;
+      --slate-200: #e2e8f0;
+      --slate-50: #f8fafc;
+      --amber-bg: #fef9c3;
+      --amber-border: #eab308;
+      --amber-text: #713f12;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    body {
+      font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+      color: var(--navy);
+      font-size: 10pt;
+      line-height: 1.55;
+      margin: 0;
+      padding: 0;
+      background: #ffffff;
+    }
+
+    /* Modern CSS3: Çok duraklı gradyan başlık kartı */
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 58%, #2563eb 100%);
+      color: #ffffff;
+      padding: 24px 28px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      font-size: 8pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #dbeafe;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .hero h1 {
+      margin: 0 0 6px 0;
+      font-size: 18pt;
+      line-height: 1.25;
+      font-weight: 700;
+    }
+
+    .hero-subtitle {
+      margin: 0 0 10px 0;
+      font-size: 10.5pt;
+      color: #cbd5e1;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 8.8pt;
+      color: #e2e8f0;
+      border-top: 1px solid rgba(255, 255, 255, 0.18);
+      padding-top: 10px;
+      margin-top: 8px;
+    }
+
+    /* Modern CSS Grid: KPI Gösterge Kartları */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      border-top: 3px solid var(--blue);
+      border-radius: 10px;
+      padding: 12px 14px;
+      break-inside: avoid;
+    }
+
+    .kpi-label {
+      font-size: 8pt;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--slate-500);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .kpi-value {
+      font-size: 15pt;
+      font-weight: 700;
+      color: var(--blue-dark);
+      line-height: 1.2;
+    }
+
+    .kpi-sub {
+      font-size: 8pt;
+      color: var(--slate-500);
+      margin-top: 4px;
+    }
+
+    /* Giriş Özeti */
+    .summary-box {
+      background: var(--blue-light);
+      border-left: 4px solid var(--blue);
+      padding: 13px 16px;
+      border-radius: 0 8px 8px 0;
+      color: #1e293b;
+      margin-bottom: 20px;
+      break-inside: avoid;
+    }
+
+    /* JavaScript (V8) Dinamik Grafik Kutusu */
+    .chart-card {
+      background: #ffffff;
+      border: 1px solid var(--slate-200);
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-bottom: 22px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      break-inside: avoid;
+    }
+
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--slate-200);
+      padding-bottom: 8px;
+    }
+
+    .chart-title {
+      font-size: 11pt;
+      font-weight: 700;
+      color: var(--blue-dark);
+      margin: 0;
+    }
+
+    .chart-tag {
+      font-size: 7.5pt;
+      color: var(--slate-500);
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    /* İçerik Bölümleri */
+    .section {
+      margin-bottom: 20px;
+    }
+
+    .section-title {
+      font-size: 12pt;
+      font-weight: 700;
+      color: var(--blue-dark);
+      border-bottom: 2px solid var(--slate-200);
+      padding-bottom: 5px;
+      margin: 0 0 10px 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      break-after: avoid;
+    }
+
+    .section-num {
+      background: var(--blue-dark);
+      color: #ffffff;
+      font-size: 8.5pt;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .section p {
+      margin: 0 0 9px 0;
+      color: var(--slate-700);
+      text-align: justify;
+    }
+
+    .bullet-list {
+      margin: 8px 0 12px 0;
+      padding-left: 20px;
+      color: var(--slate-700);
+    }
+
+    .bullet-list li {
+      margin-bottom: 5px;
+    }
+
+    /* Tablolar */
+    .table-wrap {
+      margin: 12px 0;
+      break-inside: avoid;
+    }
+
+    .table-caption {
+      font-size: 9.5pt;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 6px;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      border-radius: 8px;
+      overflow: hidden;
+      font-size: 9pt;
+    }
+
+    table.data-table th {
+      background: var(--blue-dark);
+      color: #ffffff;
+      text-align: left;
+      padding: 8px 10px;
+      font-weight: 600;
+    }
+
+    table.data-table td {
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--slate-200);
+      color: var(--slate-700);
+      vertical-align: top;
+    }
+
+    table.data-table tr:nth-child(even) td {
+      background: var(--slate-50);
+    }
+
+    /* Önemli Not Kutusu */
+    .callout {
+      background: var(--amber-bg);
+      border-left: 4px solid var(--amber-border);
+      color: var(--amber-text);
+      padding: 10px 14px;
+      border-radius: 0 8px 8px 0;
+      font-size: 9.2pt;
+      margin-top: 10px;
+      break-inside: avoid;
+    }
+
+    /* Sonuç ve Aksiyonlar */
+    .actions-box {
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin-top: 18px;
+      break-inside: avoid;
+    }
+
+    .actions-box h3 {
+      margin: 0 0 10px 0;
+      font-size: 11pt;
+      color: var(--blue-dark);
+    }
+
+    .actions-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .actions-list li {
+      padding: 5px 0 5px 22px;
+      position: relative;
+      color: var(--navy);
+      font-size: 9.5pt;
+    }
+
+    .actions-list li::before {
+      content: "➜";
+      position: absolute;
+      left: 0;
+      color: var(--blue);
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <!-- Üst Başlık Kartı -->
+  <div class="hero">
+    <div class="hero-badge">{{ dokuman_turu }}</div>
+    <h1>{{ ana_baslik }}</h1>
+    {% if alt_baslik %}
+    <p class="hero-subtitle">{{ alt_baslik }}</p>
+    {% endif %}
+    <div class="hero-meta">
+      <span><strong>Tarih:</strong> {{ tarih }}</span>
+      {% if ilgili_kisi_veya_kurum %}
+      <span><strong>İlgili / Kurum:</strong> {{ ilgili_kisi_veya_kurum }}</span>
+      {% endif %}
+      <span><strong>Render Motoru:</strong> Playwright + Headless Chromium</span>
+    </div>
+  </div>
+
+  <!-- CSS Grid KPI Kartları -->
+  {% if kpi_kartlari %}
+  <div class="kpi-grid">
+    {% for kpi in kpi_kartlari %}
+    <div class="kpi-card">
+      <div class="kpi-label">{{ kpi.etiket }}</div>
+      <div class="kpi-value">{{ kpi.deger }}</div>
+      {% if kpi.alt_bilgi %}
+      <div class="kpi-sub">{{ kpi.alt_bilgi }}</div>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- Giriş Özeti -->
+  <div class="summary-box">
+    {{ giris_ozeti }}
+  </div>
+
+  <!-- Chromium V8 JavaScript ile Dinamik Çizilen Vektörel Grafik -->
+  {% if grafik %}
+  <div class="chart-card">
+    <div class="chart-header">
+      <h3 class="chart-title">{{ grafik.grafik_basligi }}</h3>
+      <span class="chart-tag">Dinamik JS / SVG Grafik {% if grafik.birim %}({{ grafik.birim }}){% endif %}</span>
+    </div>
+    <div id="js-chart-root"></div>
+  </div>
+  {% endif %}
+
+  <!-- Ana Bölümler -->
+  {% for bolum in bolumler %}
+  <div class="section">
+    <h2 class="section-title">
+      <span class="section-num">{{ loop.index }}</span>
+      <span>{{ bolum.bolum_basligi }}</span>
+    </h2>
+
+    {% for p in bolum.paragraflar %}
+    <p>{{ p }}</p>
+    {% endfor %}
+
+    {% if bolum.maddeler %}
+    <ul class="bullet-list">
+      {% for madde in bolum.maddeler %}
+      <li>{{ madde }}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+
+    {% if bolum.tablo and bolum.tablo.sutunlar %}
+    <div class="table-wrap">
+      {% if bolum.tablo.tablo_basligi %}
+      <div class="table-caption">{{ bolum.tablo.tablo_basligi }}</div>
+      {% endif %}
+      <table class="data-table">
+        <thead>
+          <tr>
+            {% for sutun in bolum.tablo.sutunlar %}
+            <th>{{ sutun }}</th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for satir in bolum.tablo.satirlar %}
+          <tr>
+            {% for hucre in satir %}
+            <td>{{ hucre }}</td>
+            {% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+
+    {% if bolum.onemli_not %}
+    <div class="callout">
+      <strong>Önemli Not:</strong> {{ bolum.onemli_not }}
+    </div>
+    {% endif %}
+  </div>
+  {% endfor %}
+
+  <!-- Sonuç ve Aksiyonlar -->
+  {% if sonuc_ve_aksiyonlar %}
+  <div class="actions-box">
+    <h3>Sonuç ve Aksiyon Adımları</h3>
+    <ul class="actions-list">
+      {% for aksiyon in sonuc_ve_aksiyonlar %}
+      <li>{{ aksiyon }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  <!-- Sadece gerçek bir tarayıcı motorunda (Chromium V8) çalışabilen dinamik grafik kodu -->
+  <script>
+    (function () {
+      const spec = {{ grafik_json | safe }};
+      const root = document.getElementById("js-chart-root");
+      const palette = ["#2563eb", "#0ea5e9", "#10b981", "#f59e0b", "#8b5cf6", "#ef4444", "#14b8a6"];
+
+      function formatNum(n, unit) {
+        const formatted = Number(n).toLocaleString("tr-TR", { maximumFractionDigits: 2 });
+        return unit ? `${formatted} ${unit}` : formatted;
+      }
+
+      function escapeXml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      if (spec && root && Array.isArray(spec.degerler) && spec.degerler.length > 0) {
+        const labels = spec.etiketler;
+        const values = spec.degerler.map(Number);
+        const unit = spec.birim || "";
+        const maxVal = Math.max(...values, 1);
+        const sumVal = values.reduce((a, b) => a + b, 0) || 1;
+
+        if (spec.grafik_turu === "donut") {
+          const cx = 110, cy = 95, r = 64;
+          const circ = 2 * Math.PI * r;
+          let offset = 0;
+          let circles = "";
+          let legend = "";
+
+          values.forEach((val, i) => {
+            const pct = val / sumVal;
+            const dash = pct * circ;
+            const color = palette[i % palette.length];
+            circles += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="transparent" stroke="${color}" stroke-width="26" stroke-dasharray="${dash} ${circ - dash}" stroke-dashoffset="${-offset}" transform="rotate(-90 ${cx} ${cy})" />`;
+            offset += dash;
+            legend += `
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;font-size:9pt;">
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span style="width:11px;height:11px;border-radius:3px;background:${color};display:inline-block;"></span>
+                  <span style="color:#1e293b;font-weight:600;">${escapeXml(labels[i])}</span>
+                </div>
+                <span style="color:#475569;">${escapeXml(formatNum(val, unit))} <strong>(%${(pct * 100).toFixed(1)})</strong></span>
+              </div>`;
+          });
+
+          root.innerHTML = `
+            <div style="display:grid;grid-template-columns:220px 1fr;align-items:center;gap:18px;">
+              <svg viewBox="0 0 220 190" width="220" height="190">
+                ${circles}
+                <text x="${cx}" y="${cy - 4}" text-anchor="middle" font-size="10" fill="#64748b">TOPLAM</text>
+                <text x="${cx}" y="${cy + 14}" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f172a">${escapeXml(formatNum(sumVal, unit))}</text>
+              </svg>
+              <div>${legend}</div>
+            </div>`;
+        } else if (spec.grafik_turu === "horizontal_bar") {
+          let rows = "";
+          values.forEach((val, i) => {
+            const widthPct = Math.max((val / maxVal) * 100, 2);
+            const color = palette[i % palette.length];
+            rows += `
+              <div style="margin-bottom:10px;">
+                <div style="display:flex;justify-content:space-between;font-size:8.8pt;margin-bottom:3px;">
+                  <span style="font-weight:600;color:#1e293b;">${escapeXml(labels[i])}</span>
+                  <span style="font-weight:700;color:${color};">${escapeXml(formatNum(val, unit))}</span>
+                </div>
+                <div style="background:#f1f5f9;border-radius:6px;height:14px;overflow:hidden;">
+                  <div style="width:${widthPct}%;background:${color};height:100%;border-radius:6px;"></div>
+                </div>
+              </div>`;
+          });
+          root.innerHTML = `<div style="padding:4px 2px;">${rows}</div>`;
+        } else {
+          // Varsayılan: Dikey Sütun Grafiği (SVG Bar Chart)
+          const W = 620, H = 210, padL = 48, padR = 20, padT = 26, padB = 44;
+          const plotW = W - padL - padR;
+          const plotH = H - padT - padB;
+          const step = plotW / values.length;
+          const barW = Math.min(48, step * 0.56);
+
+          let grid = "";
+          for (let g = 0; g <= 4; g++) {
+            const gy = padT + plotH - (g / 4) * plotH;
+            const gVal = (maxVal * g) / 4;
+            grid += `<line x1="${padL}" y1="${gy}" x2="${W - padR}" y2="${gy}" stroke="#e2e8f0" stroke-dasharray="3,3" />`;
+            grid += `<text x="${padL - 6}" y="${gy + 3}" text-anchor="end" font-size="8.5" fill="#64748b">${escapeXml(Number(gVal).toLocaleString("tr-TR", { maximumFractionDigits: 1 }))}</text>`;
+          }
+
+          let bars = "";
+          values.forEach((val, i) => {
+            const bh = Math.max((val / maxVal) * plotH, 3);
+            const bx = padL + i * step + (step - barW) / 2;
+            const by = padT + plotH - bh;
+            const color = palette[i % palette.length];
+            const shortLabel = String(labels[i]).length > 16 ? String(labels[i]).slice(0, 15) + "…" : labels[i];
+            bars += `
+              <rect x="${bx}" y="${by}" width="${barW}" height="${bh}" rx="5" fill="${color}" />
+              <text x="${bx + barW / 2}" y="${by - 6}" text-anchor="middle" font-size="8.8" font-weight="bold" fill="#0f172a">${escapeXml(formatNum(val, unit))}</text>
+              <text x="${bx + barW / 2}" y="${padT + plotH + 16}" text-anchor="middle" font-size="8.5" fill="#334155">${escapeXml(shortLabel)}</text>`;
+          });
+
+          root.innerHTML = `
+            <svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}">
+              ${grid}
+              <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="#94a3b8" />
+              ${bars}
+            </svg>`;
+        }
+      }
+
+      // Playwright bu bayrağı görene kadar PDF basımını bekletir
+      window.__RENDER_READY__ = true;
+    })();
+  </script>
+</body>
+</html>

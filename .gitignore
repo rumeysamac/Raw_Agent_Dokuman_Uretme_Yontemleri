@@ -1,0 +1,25 @@
+# Gizli Anahtarlar ve Ortam Değişkenleri
+.env
+*.env
+!.env.example
+
+# Sanal Ortamlar (Virtual Environments)
+.venv/
+venv/
+env/
+ENV/
+
+# Python Önbellek ve Derleme Dosyaları
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Üretilen Çıktı Klasörleri
+**/outputs/
+
+# Geçici Sandbox ve İşletim Sistemi Dosyaları
+raw_agent7_sandbox_*/
+.DS_Store
+Thumbs.db
+~$*.docx
